@@ -89,33 +89,37 @@ node scripts/chart.js --solar "1995-10-24" --time "寅" --gender "男" --format 
 
 ```mermaid
 flowchart TD
-    subgraph 用户输入端
-        U1["用户生辰\n(公历/农历 + 时辰 + 性别)"]
-        U2["已有命盘数据\n(文本/JSON)"]
+    subgraph Input ["1. 用户输入端"]
+        U1["用户生辰 (公历/农历 + 时辰 + 性别)"]
+        U2["已有命盘数据 (文本/JSON)"]
     end
 
-    subgraph 确定性排盘层 (Deterministic Engine)
-        U1 --> Script["scripts/chart.js\n(封装 iztro 开源计算引擎)"]
-        Script --> AstrolabeJSON["结构化命盘数据\n(十二宫/星曜/亮度/四化/来因/大限)"]
+    subgraph Engine ["2. 确定性排盘层 - iztro 内核"]
+        U1 --> Script["scripts/chart.js<br/>封装 iztro 开源排盘引擎"]
+        Script --> AstrolabeJSON["结构化命盘 JSON<br/>十二宫 / 星曜绝对亮度 / 生年四化 / 来因宫 / 大限"]
         U2 --> AstrolabeJSON
     end
 
-    subgraph 权威事实证据链 (Ground Truth Layer)
-        RawWiki["维基文库明代《紫微斗数全书》\n(source_books/ 8.6万字纯文本)"]
-        IztroSpec["iztro 官方星曜映射数据\n(168全宫位绝对亮度)"]
-        QintianSpec["钦天四化体系规范\n(六内六外自立他立)"]
+    subgraph Evidence ["3. 权威事实依据层 - source_books/"]
+        RawWiki["维基文库明代《紫微斗数全书》<br/>三卷 8.6 万字原典纯文本存底"]
+        IztroSpec["iztro 官方星曜映射数据<br/>14 主星在 12 宫 168 个绝对亮度"]
+        QintianSpec["华山钦天门四化体系<br/>六内我宫自立 / 六外他宫他荫"]
     end
 
-    subgraph 结构化知识库 (Structured Knowledge)
-        RawWiki & IztroSpec & QintianSpec --> Refs["references/*.md (14 大专题模块)\n├── shisi-zhuixing.md (168绝对亮度矩阵)\n├── geju.md (附带原典赋文证据链)\n├── sihua.md (来因宫人事定位)\n├── hunyin.md (夫妻宫左右单星纠偏)\n└── daxian-liunian.md (正统流年斗君诀)"]
+    subgraph Knowledge ["4. 结构化规则知识库 - references/"]
+        Refs["14 大核心专题规则模块<br/>• shisi-zhuixing.md (168绝对亮度矩阵)<br/>• geju.md (附带原典赋文出处证据链)<br/>• sihua.md (来因宫自立他立人事定位)<br/>• hunyin.md (夫妻宫左右单星婚变纠偏)<br/>• daxian-liunian.md (正统流年斗君诀)"]
     end
 
-    subgraph Agent 推演核心 (Agent Skill Core)
+    RawWiki --> Refs
+    IztroSpec --> Refs
+    QintianSpec --> Refs
+
+    subgraph Core ["5. Agent 推演与防幻觉中枢"]
         AstrolabeJSON --> Gate["HARD-GATE 物理强制门禁"]
-        Gate -->|"命中对应领域"| ReadDoc["按需读取对应 reference\n(秒级物理 I/O，不编造)"]
+        Gate -->|"按问题领域检索"| ReadDoc["物理调阅对应 reference 规则<br/>严禁未经阅读凭空推演"]
         Refs -.-> ReadDoc
-        ReadDoc --> Pipeline["五步综合解盘\n1. 命身三方四正 (70%)\n2. 星曜综合互动 (吉煞生克)\n3. 格局纯度核验 (必备/破格)\n4. 时空运势推算 (大限/斗君)\n5. 专题交叉验证 (钦天/河洛)"]
-        Pipeline --> FinalReport["零幻觉、字字有据的深度解盘报告"]
+        ReadDoc --> Pipeline["五步综合解盘工作流<br/>1. 命身三方四正基盘 (70%)<br/>2. 星曜综合互动 (吉煞生克)<br/>3. 格局三层纯度核验 (必备/破格)<br/>4. 时空运势推算 (大限/斗君)<br/>5. 钦天/河洛交叉验证 (30%)"]
+        Pipeline --> FinalReport["零幻觉、字字有据的专业解盘报告"]
     end
 ```
 
