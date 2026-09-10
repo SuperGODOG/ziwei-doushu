@@ -1,1 +1,18 @@
 命盘-*.md
+
+# Dependencies
+node_modules/
+
+# OS and temporary files
+.DS_Store
+*.log
+
+# Python cache
+__pycache__/
+*.pyc
+
+# MkDocs and static build artifacts
+site/
+site-test/
+.pages/site_src/
+

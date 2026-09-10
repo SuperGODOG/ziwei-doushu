@@ -1,0 +1,35 @@
+{
+  "name": "ziwei-doushu",
+  "version": "1.0.0",
+  "description": "权威正统紫微斗数 AI 解盘引擎与确定性排盘内核",
+  "main": "scripts/chart.js",
+  "bin": {
+    "ziwei-chart": "scripts/chart.js"
+  },
+  "scripts": {
+    "test": "python3 scripts/test_integrity.py",
+    "chart": "node scripts/chart.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SuperGODOG/ziwei-doushu.git"
+  },
+  "keywords": [
+    "ziwei-doushu",
+    "purple-star-astrology",
+    "iztro",
+    "ai-agent",
+    "claude-code",
+    "antigravity"
+  ],
+  "author": "SuperGODOG",
+  "license": "MIT AND CC-BY-NC-SA-4.0",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/SuperGODOG/ziwei-doushu/issues"
+  },
+  "homepage": "https://github.com/SuperGODOG/ziwei-doushu#readme",
+  "dependencies": {
+    "iztro": "^2.6.1"
+  }
+}

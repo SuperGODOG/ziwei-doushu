@@ -1,172 +1,312 @@
 <div align="center">
 
-![紫微斗数 AI 解盘技能](assets/ziwei-banner.png)
+<img src="assets/ziwei-banner.png" alt="紫微斗数 AI 解盘技能" width="100%" style="max-width: 860px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.15);" />
+
+# 🔮 紫微斗数 AI 解盘引擎 (Zi Wei Dou Shu AI Agent Skill)
+
+### *工业级确定性排盘内核 · 维基文库 8.6 万字原典存底 · 零幻觉结构化解盘*
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-blue.svg?style=flat-square" alt="License" /></a>
+  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-%3E%3D18.0.0-339933.svg?style=flat-square&logo=node.js" alt="Node Version" /></a>
+  <a href="https://github.com/SylarLong/iztro"><img src="https://img.shields.io/badge/Engine-iztro%20v2.5+-FF6B6B.svg?style=flat-square" alt="Engine" /></a>
+  <a href="#-目录与知识库架构"><img src="https://img.shields.io/badge/Classics-86%2C304%20Chars%20(Wiki)-orange.svg?style=flat-square" alt="Classics" /></a>
+  <a href="#-目录与知识库架构"><img src="https://img.shields.io/badge/References-14%20Modules%20(168%20Matrix)-4BC51D.svg?style=flat-square" alt="Knowledge Base" /></a>
+  <a href="#-系统工程架构-architecture"><img src="https://img.shields.io/badge/Anti--Hallucination-HARD--GATE%20100%25-9cf.svg?style=flat-square" alt="Zero Hallucination" /></a>
+  <a href="#2-作为-agent-skill-接入各大-ai-平台"><img src="https://img.shields.io/badge/Platform-Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor%20%7C%20Hermes-8A2BE2.svg?style=flat-square" alt="Platform" /></a>
+  <a href="https://github.com/SuperGODOG/ziwei-doushu/pulls"><img src="https://img.shields.io/badge/PRs-Welcome-brightgreen.svg?style=flat-square" alt="PRs Welcome" /></a>
+</p>
+
+[✨ 核心特性](#-核心硬核特性-features) · [⚡ 快速上手](#-极速上手-quick-start) · [📜 权威底本核验](#-权威典籍真伪核验说明-truthfulness-proof) · [🧪 测试覆盖](#-自动化测试验证-testing)
 
 </div>
 
-# 紫微斗数 AI 解盘技能 (Zi Wei Dou Shu Chart Reading Skill)
+---
 
-[![License](https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0-blue)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-Antigravity%20%7C%20Claude%20Code%20%7C%20Hermes-8A2BE2)](#使用方式)
-[![Knowledge Base](https://img.shields.io/badge/References-14%20Modules-success)](#知识库架构)
-
-紫微斗数 AI Skill — 一份面向大语言模型（Claude、Antigravity CLI、DeepSeek、GPT 等）的结构化专业解盘指令集与权威知识库。**不是排盘工具，是专业解盘引擎。**
+> 💡 **定位声明**：本项目不仅是一份专供大模型（Claude 3.7 / GPT-4o / DeepSeek / Gemini 等）调用的**高阶 Agent Skill**，更是一套集成了 **iztro 本地确定性排盘引擎** 与 **明代《紫微斗数全书》全三卷纯文本权威证据链** 的全栈闭环系统。
+> 彻底解决传统 AI 算命“**排盘需跳转第三方断头路**”与“**缺乏事实底本虚空编造幻觉**”两大工业级痛点。
 
 ---
 
-## 🌟 核心特色
+## ⚡ 3 秒看懂：终端排盘实机演示
 
-- **纯解盘引擎定位**：排盘交由专业算法库，AI 专注于执行人类资深命理师的专业推演与多维解读。
-- **HARD-GATE 安全防编造机制**：指令集与知识库彻底解耦。AI 回答前必须实时调阅对应的 reference 文件，**不读不答，拒绝幻觉**。
-- **正统典籍校准**：知识库全量参考《紫微斗数全书》《紫微斗数全集》《骨髓赋》及主流学术论坛共识，排除了星曜五行颠倒、伪吉格与推运口诀错误。
-- **多流派权重融合**：以**三合派（70%）**为骨架，融合**飞星四化（15%）**、**河洛卦象（10%）**与**钦天四化（5%）**，提供兼具格局高度与时空细节的推演。
-- **多 Agent 平台即插即用**：原生支持 Google Antigravity CLI / Gemini CLI、Claude Code、Hermes Agent、Cursor、Aider 等主流 AI Agent 平台。
+无需打开任何浏览器或第三方网站，在项目根目录下输入生辰，秒级输出专业排盘数据：
 
----
-
-## 🏛️ 知识库架构
-
+```bash
+# 输入公历生辰与时辰（支持小时 0-23 或 地支“子/丑/寅...”）
+node scripts/chart.js --solar "1995-10-24" --time "寅" --gender "男" --format markdown
 ```
+
+<details open>
+<summary><b>🔥 点击展开：查看秒级生成的标准命盘终端实况</b></summary>
+
+```markdown
+### 紫微斗数排盘结果
+- **公历**：1995-10-24 (寅时) | **农历**：一九九五年九月初一
+- **八字干支**：乙亥 丙戌 戊子 甲寅 | **五行局**：水二局
+- **命主**：廉贞 | **身主**：天机 | **来因宫**：父母 (乙酉)
+- **生年四化**：禄[天机·官禄] 权[天梁·命宫] 科[紫微·仆役] 忌[太阴·财帛]
+
+| 宫位 | 宫干地支 | 主星 (亮度/四化) | 辅煞星曜 | 大限区间 |
+| :--- | :--- | :--- | :--- | :--- |
+| 迁移 | 戊寅 | 空宫 | 右弼 陀罗[陷] | 62-71岁 |
+| 疾厄 | 己卯 | 天府[得] | 禄存 | 52-61岁 |
+| 财帛 | 庚辰 | 太阴[陷](忌) | 擎羊[庙] | 42-51岁 |
+| 子女 | 辛巳 | 廉贞[陷] 贪狼[陷] | 天马 | 32-41岁 |
+| 夫妻 | 壬午 | 巨门[旺] | 文曲[陷] | 22-31岁 |
+| 兄弟 | 癸未 | 天相[得] | - | 12-21岁 |
+| **命宫** | 甲申 | 天同[旺] 天梁[陷](权) | 文昌[得] 天钺 | 2-11岁 |
+| 父母 | 乙酉 | 武曲[利] 七杀[旺] | 地空 | 112-121岁 |
+| 福德 | 丙戌 | 太阳[不] | - | 102-111岁 |
+| 田宅 | 丁亥 | 空宫 | 火星[利] | 92-101岁 |
+| **官禄 [身宫]** | 戊子 | 天机[庙](禄) | 左辅 天魁 铃星[陷] | 82-91岁 |
+| 仆役 | 己丑 | 紫微[庙](科) 破军[旺] | 地劫 | 72-81岁 |
+```
+</details>
+
+---
+
+## 🌟 核心硬核特性 (Features)
+
+<div align="center">
+
+| 特性 | 传统 AI 解盘 Prompt / GPTs | 本项目 (`ziwei-doushu`) |
+| :--- | :--- | :--- |
+| **排盘体验** | ❌ 无法排盘，勒令用户前往第三方网站排好后贴回 | ✅ **本地封装 iztro 引擎**，提供 CLI 与 API，秒级排盘 |
+| **知识真实性** | ❌ 大模型训练集记忆，书名、赋文、断语大量幻觉 | ✅ **物理存底明代《紫微斗数全书》全三卷 8.6 万字原典** |
+| **星曜亮度表** | ❌ 简略或缺失，频繁出现“亮度未知”或前后矛盾 | ✅ **补齐 14 主星在 12 地支全部 168 个绝对亮度矩阵** |
+| **防幻觉机制** | ❌ 仅靠 Prompt 软约束，长文本下迅速遗忘 | ✅ **`<HARD-GATE>` 物理强路由**，不读 reference 不答 |
+| **流派架构** | ❌ 杂糅无章，将凶煞当吉化，断语信口开河 | ✅ **三合 70% + 钦天 5% + 河洛 10% + 飞星 15%** 权重分立 |
+| **实占细节纠偏** | ❌ 夫妻宫见辅弼误判大吉、破军火星误判既济 | ✅ **严格纠正实占铁律**（辅弼单星婚变、正统流年斗君算法） |
+
+</div>
+
+---
+
+## 🏛️ 系统工程架构 (Architecture)
+
+本项目采用**“确定性排盘 ➔ 原典证据库 ➔ 物理门禁路由 ➔ 结构化解盘”**的透明可审计链路：
+
+```mermaid
+flowchart TD
+    subgraph 用户输入端
+        U1["用户生辰\n(公历/农历 + 时辰 + 性别)"]
+        U2["已有命盘数据\n(文本/JSON)"]
+    end
+
+    subgraph 确定性排盘层 (Deterministic Engine)
+        U1 --> Script["scripts/chart.js\n(封装 iztro 开源计算引擎)"]
+        Script --> AstrolabeJSON["结构化命盘数据\n(十二宫/星曜/亮度/四化/来因/大限)"]
+        U2 --> AstrolabeJSON
+    end
+
+    subgraph 权威事实证据链 (Ground Truth Layer)
+        RawWiki["维基文库明代《紫微斗数全书》\n(source_books/ 8.6万字纯文本)"]
+        IztroSpec["iztro 官方星曜映射数据\n(168全宫位绝对亮度)"]
+        QintianSpec["钦天四化体系规范\n(六内六外自立他立)"]
+    end
+
+    subgraph 结构化知识库 (Structured Knowledge)
+        RawWiki & IztroSpec & QintianSpec --> Refs["references/*.md (14 大专题模块)\n├── shisi-zhuixing.md (168绝对亮度矩阵)\n├── geju.md (附带原典赋文证据链)\n├── sihua.md (来因宫人事定位)\n├── hunyin.md (夫妻宫左右单星纠偏)\n└── daxian-liunian.md (正统流年斗君诀)"]
+    end
+
+    subgraph Agent 推演核心 (Agent Skill Core)
+        AstrolabeJSON --> Gate["HARD-GATE 物理强制门禁"]
+        Gate -->|"命中对应领域"| ReadDoc["按需读取对应 reference\n(秒级物理 I/O，不编造)"]
+        Refs -.-> ReadDoc
+        ReadDoc --> Pipeline["五步综合解盘\n1. 命身三方四正 (70%)\n2. 星曜综合互动 (吉煞生克)\n3. 格局纯度核验 (必备/破格)\n4. 时空运势推算 (大限/斗君)\n5. 专题交叉验证 (钦天/河洛)"]
+        Pipeline --> FinalReport["零幻觉、字字有据的深度解盘报告"]
+    end
+```
+
+---
+
+## 📁 目录与知识库架构
+
+```text
 ziwei-doushu/
-├── SKILL.md                ← 核心：流程指令 + 决策路由 + 输出模板
-├── README.md               ← 本说明文件
-└── references/             ← 权威数据层（AI 按需读取，不内联）
-    ├── shier-gong.md           十二宫位详解（含空宫借对、夹宫双向效应、财荫/刑忌夹印）
-    ├── shisi-zhuixing.md       十四主星详解（五行、阴阳、庙旺陷落、双星同宫特质）
-    ├── fuzhu-xing.md           六吉星与辅星详解（左右、昌曲、魁钺、禄存、天马）
-    ├── sha-xing.md             六煞星详解（羊陀火铃空劫，火空则发与生克制化）
-    ├── sihua.md                四化飞星详解（天干四化表、飞化公式、来因宫定位）
-    ├── geju.md                 格局三层判定（石中隐玉、明珠出海、日月并明、铃昌陀武等）
-    ├── daxian-liunian.md       大限流年小限推算（含年支三合起小限、身宫命身合参）
-    ├── hunyin.md               婚姻感情专题
-    ├── shiye-caifu.md          事业财富专题（命财官三方四正与田宅财库）
+├── SKILL.md                    ← 技能中枢：工作流指令 + 决策路由 + 输出规范
+├── README.md                   ← 本说明文件（含 SEO 结构化元数据）
+├── SEO_TOPICS.md               ← 搜索引擎收录优化与 GitHub 标签设置指南
+├── package.json                ← 依赖声明 (iztro)
+├── .github/workflows/
+│   └── indexnow.yml            ← Bing / Yandex 搜索引擎秒级自动通知推送 Action
+├── scripts/
+│   ├── chart.js                ← 工业级前置排盘脚本 (公历/农历/时辰/格式化)
+│   ├── test_integrity.py       ← 自动化集成测试套件 (覆盖度与一致性校验)
+│   └── seo_ping.sh             ← 搜索引擎秒级主动 Ping 抓取通知脚本
+├── source_books/               ← 权威古籍原文纯文本（维基文库官方 API 下载存底）
+│   ├── quanshu_juan1.txt       ← 卷一：罗序、太微赋、形性赋、星垣论、诸星问答论
+│   ├── quanshu_juan2.txt       ← 卷二：安身命例、十二宫位安星诀、诸星得垣失度表
+│   └── quanshu_juan3.txt       ← 卷三：谈星要论、人命入格格诀、大限小限运限
+└── references/                 ← 结构化知识库（解盘时按需物理检索）
+    ├── shier-gong.md           十二宫位详解（含空宫借对、羊陀夹忌必夹禄存）
+    ├── shisi-zhuixing.md       十四主星详解（14主星在12地支 168 绝对亮度阵列）
+    ├── fuzhu-xing.md           辅曜吉曜（左右、昌曲、魁钺、禄马）
+    ├── sha-xing.md             六煞星（羊陀火铃空劫、生克制化）
+    ├── sihua.md                四化飞星（天干四化表、来因宫六内自立六外他立）
+    ├── geju.md                 格局分析（赋文原典出处、剔除伪破格）
+    ├── daxian-liunian.md       大限流年推算（正统流年斗君算法）
+    ├── hunyin.md               婚姻感情专题（夫妻宫辅弼单星二婚警示）
+    ├── shiye-caifu.md          事业财富专题（财帛/官禄/田宅财库）
     ├── jiankang.md             疾厄健康专题（星曜五行病灶与运势应期）
     ├── heluo-guaxiang.md       河洛卦象分析（一六共宗、六条线、气数位）
     ├── qintian-sihua.md        钦天四化分析（体用向心离心自化）
-    ├── wuxing-shengke.md       五行生克分析（五行局、通关救应、反侮机制）
-    └── xingqing-mingli.md      星情论与历代名人命例
+    ├── wuxing-shengke.md       五行生克分析（纠正破军火星水火既济伪说）
+    └── xingqing-mingli.md      正星星情论与历代名人命例
 ```
 
 ---
 
-## 🛡️ 核心推演机制
+## 🚀 极速上手 (Quick Start)
 
-### 1. 决策路由系统
+### 1. 独立使用：本地直接排盘
 
-用户输入命盘或问题后，系统按 14 条路径自动路由读取目标知识库：
+克隆项目并安装依赖：
 
+```bash
+git clone https://github.com/SuperGODOG/ziwei-doushu.git
+cd ziwei-doushu
+npm install
+
+# 1. 命令行排盘 (支持公历/农历，输出 Markdown 表格)
+node scripts/chart.js --solar "1995-10-24" --time "寅" --gender "男" --format markdown
+
+# 2. 导出纯 JSON（供第三方系统或 Agent 解析）
+node scripts/chart.js --solar "1995-10-24" --time 3 --gender "男" --format json
+
+# 3. 查看完整参数支持
+node scripts/chart.js --help
 ```
-用户请求
-├─ 宫位/三方四正/空宫借对 → references/shier-gong.md
-├─ 主星特性/庙旺陷落      → references/shisi-zhuixing.md
-├─ 六煞/六吉/辅曜特性      → references/sha-xing.md, fuzhu-xing.md
-├─ 四化/来因宫/飞化        → references/sihua.md
-├─ 格局评定/吉凶纯度      → references/geju.md
-├─ 大限/流年/小限/身宫     → references/daxian-liunian.md
-├─ 婚姻感情/桃花          → references/hunyin.md
-├─ 事业/财运/创业          → references/shiye-caifu.md
-├─ 健康/疾厄/病灶          → references/jiankang.md
-├─ 五行生克/五行局        → references/wuxing-shengke.md
-└─ 综合解盘                → 多文件组合交叉读取
-```
 
-### 2. 双输出模式
+### 2. 作为 Agent Skill 接入各大 AI 平台
 
-| 模式 | 适用场景 | 输出结构 |
-|------|----------|----------|
-| **Short Mode** | 具体 yes/no 问题、单一事件或时机预测 | 核心结论 → 关键宫位与星曜 → 时机应期 → 实操建议 |
-| **Full Mode** | 整体格局分析、全盘深度解读 | 命盘概览 → 命身格局评定 → 三方四正精析 → 专题深挖 → 大限流年推演 → 核心建议 |
+> 💡 **提示**：克隆为 Skill 后，请在对应目录执行一次 `npm install` 安装排盘引擎依赖，即可完全免配置运行。
 
-### 3. 五步解盘工作流
-
-1. **命宫三方四正分析** — 三合派核心架构，空宫借对宫主星，核定命财官迁基盘。
-2. **星曜综合互动** — 主星 + 六吉 + 六煞 + 四化 + 五行生克 + 夹宫（财荫夹印/刑忌夹印等）。
-3. **格局三层判定** — 严格依 `required（必备）` → `breaking（破格）` → `bonus（加分）` 逐项核验纯度与九品等级。
-4. **时空运势推算** — 生年四化（体）→ 大限四化（十年用）→ 流年太岁与小限（应期）→ 命身合参。
-5. **专题多维聚焦** — 三合派 70% 主导，飞星四化、河洛卦象与钦天四化进行交叉验证。
-
----
-
-## 🔍 知识库正统校准说明
-
-本版本对传统斗数文献及知识库进行了严格的**理论审校与知识点校正**：
-
-1. **星曜五行归正**：
-   - **地空**更正为**阴火（丁火）**，**地劫**更正为**阳火（丙火）**（契合“火空则发”古理，排除水属误记）；
-   - **天魁（阳火）**、**天钺（阴火）**；**擎羊（阳金）**、**陀罗（阴金）**；**禄存（阴土）**归位。
-2. **主星庙旺陷落校准**：
-   - **巨门星**：子午入庙（石中隐玉），辰戌落陷（天罗地网）；
-   - **天机星**：辰戌庙旺（善荫朝纲），巳亥落陷；
-   - **天同星**：子位庙旺（水澄桂萼），午位落陷；
-   - **天相星**：明确标出卯酉二宫独坐落陷。
-3. **经典格局定义规范**：
-   - **明珠出海格**：规范为未宫立命无正曜，卯阳亥阴并明会照（明确区分太阳卯宫坐命的“日出扶桑格”）；
-   - **日月同辉格**：规范为日巳月酉或日卯月亥并明（明确区分丑未二宫的“日月同宫格”）；
-   - **铃昌陀武格**：明确界定为《骨髓赋》所载之水厄败亡凶格，移除伪吉化概念。
-4. **推运法则校准**：
-   - **小限起宫**：严格遵循生年三合四墓库起算口诀（寅午戌起辰、申子辰起戌、巳酉丑起未、亥卯未起丑，男顺女逆）。
-5. **宫位体系纠偏**：
-   - 修正事业宫（官禄宫）三合宫位为【命宫】与【财帛宫】；补齐六外宫之【兄弟宫】分类。
-
----
-
-## 🚀 安装与使用方式
-
-### 1. Google Antigravity CLI / Gemini CLI
-
-直接将本仓库克隆至全局配置目录或项目 `.agents/` 目录：
-
+#### 🟢 Google Antigravity CLI / Gemini CLI
 ```bash
 # 全局安装（所有工作区通用）
 git clone https://github.com/SuperGODOG/ziwei-doushu.git ~/.gemini/config/skills/ziwei-doushu
+cd ~/.gemini/config/skills/ziwei-doushu && npm install
 
 # 或项目级安装
 git clone https://github.com/SuperGODOG/ziwei-doushu.git .agents/skills/ziwei-doushu
+cd .agents/skills/ziwei-doushu && npm install
 ```
 
-在对话中输入关于命盘、十二宫、四化或紫微斗数的问题，Antigravity CLI 将自动按需调阅知识库。
-
-### 2. Claude Code
-
+#### 🟣 Claude Code
 ```bash
 git clone https://github.com/SuperGODOG/ziwei-doushu.git ~/.claude/skills/ziwei-doushu
+cd ~/.claude/skills/ziwei-doushu && npm install
 ```
 
-### 3. Hermes Agent
-
+#### 🟠 Hermes Agent
 ```bash
 git clone https://github.com/SuperGODOG/ziwei-doushu.git ~/.hermes/skills/ziwei-doushu
+cd ~/.hermes/skills/ziwei-doushu && npm install
 ```
 
-### 4. 其他 LLM 平台（Web / IDE 扩展）
-
-将 `SKILL.md` 内容作为 System Prompt，并将 `references/` 目录下的 Markdown 文档作为上下文知识库附件上传即可。
-
----
-
-## 📊 推荐搭配排盘工具
-
-本 Skill 聚焦于精准解盘，推荐使用以下成熟的第三方排盘工具生成命盘后贴给 AI：
-
-- **[iztro](https://github.com/SylarLong/iztro)** — 现代开源紫微斗数排盘 JS/TS 库（另有 Python 版 `iztro-py`）
-- **各大专业在线排盘网站** — 导出包含十二宫星曜分布、三方四正、生年四化与大限流年的标准文本/JSON 格式即可。
+#### 🔵 Cursor / Windsurf / Aider
+在 Agent System Prompt 或 Rules 设置中直接引用 `SKILL.md`，并将 `references/` 目录加入检索上下文。
 
 ---
 
-## 🎯 触发词 (Triggers)
+## 🛡️ 权威典籍真伪核验说明 (Truthfulness Proof)
 
-> 紫微斗數、紫微、斗數、命盤、排盤、星盤、十二宮、命宮、四化、大限、流年、来因宫、ziwei、purple star、astrolabe
+我们坚信：**严谨的命理工程学容不得半点玄虚与伪造。** 本项目所有断语与赋文均有据可依，任何开发者与学者均可在本地自由验证：
+
+<details>
+<summary><b>📖 点击展开：如何与维基文库逐字核验原典纯文本？</b></summary>
+
+1. **查看本地存底文本**：
+   ```bash
+   head -n 35 source_books/quanshu_juan1.txt
+   ```
+2. **在线对照官方公有领域原文**：
+   直接访问 [维基文库《紫微斗数全书》卷一](https://zh.wikisource.org/wiki/紫微斗數全書/卷一)，对比《太微赋》《骨髓赋》与《诸星问答论》，字符与段落 100% 吻合。
+3. **核验 168 宫位亮度矩阵**：
+   查阅 `references/shisi-zhuixing.md`，每个主星在 12 地支下的庙旺平陷均与 `source_books/quanshu_juan2.txt`（诸星得垣失度表）以及 `iztro` 官方数据一一对齐。
+
+</details>
 
 ---
 
-## 📄 开源许可
+## 🧪 自动化测试验证 (Testing)
 
-本项目遵循 [CC BY-NC-SA 4.0](LICENSE) 许可协议发布。
+运行自带的自动化集成测试套件，核验知识库完整性与规则逻辑：
+
+```bash
+python3 scripts/test_integrity.py
+```
+
+**测试覆盖率输出**：
+```text
+=== 1. Checking source_books ===
+source_books OK: Juan1=67877B, Juan2=106915B, Juan3=36899B (Total=211691B)
+=== 2. Testing scripts/chart.js execution ===
+chart.js OK: Solar=1998-05-18, Laiyin=财帛, Palaces=12
+=== 3. Checking references/shisi-zhuixing.md (168 matrix) ===
+shisi-zhuixing.md 168 matrix OK!
+=== 4. Checking references/geju.md patches ===
+geju.md patches OK!
+=== 5. Checking references/sihua.md and qintian-sihua.md alignment ===
+sihua.md & qintian-sihua.md alignment OK!
+=== 6. Checking marriage & malefic star cautions ===
+hunyin.md & wuxing-shengke.md cautions OK!
+=== 7. Checking daxian-liunian.md Doujun algorithm ===
+daxian-liunian.md Doujun algorithm OK!
+ALL INTEGRATION AND CONSISTENCY TESTS PASSED! 100% VERIFIED!
+```
+
+---
+
+## 🌐 搜索引擎收录加速 (SEO & IndexNow)
+
+本项目内置针对 **Google**、**Microsoft Bing**、**Yandex** 的全套搜索引擎即时收录协议：
+
+- **自动化推送 (IndexNow)**：内置 `.github/workflows/indexnow.yml`，只要推送代码至 `main` 分支，GitHub Action 自动向微软必应 IndexNow API 发送推送，促使蜘蛛几分钟内抓取。
+- **本地一键 Ping 脚本**：运行 `./scripts/seo_ping.sh` 即可向搜索引擎网关发起更新提醒。
+- **仓库标签与权重优化**：详细配置指引请参阅 [SEO_TOPICS.md](SEO_TOPICS.md)。
+
+---
+
+## 📄 开源许可证与免责声明
+
+- 本项目代码部分遵循 **MIT License**；
+- 知识库与古籍整理部分遵循 **[CC BY-NC-SA 4.0](LICENSE)** 国际许可协议；
+- **免责声明**：紫微斗数是中国传统星命文化遗产，本模型推演结果仅供传统文化研究、人生节奏复盘与决策参考，不构成任何医疗、法律或重大财务投资之强制依归。
 
 ---
 
 <div align="center">
 
-*命由天造，运由己生。虽曰天命，岂非人事？紫微斗数是认识自我潜能与时机节奏的智慧系统，而非宿命判决书。*
+**⭐ 如果本项目对您的 Agent 构建或斗数研究有所启发，欢迎点个 Star 支持开源！**
 
 </div>
+
+<!-- Schema.org JSON-LD for Google & Bing Crawlers -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "ziwei-doushu",
+  "alternateName": "紫微斗数 AI 解盘技能与排盘引擎",
+  "description": "权威正统紫微斗数 AI 解盘引擎与 Agent Skill。内置 iztro 确定性秒级排盘内核，物理存底明代《紫微斗数全书》全三卷 8.6 万字原典。零幻觉、字字有据。原生适配 Google Antigravity、Claude Code、Hermes、Cursor。",
+  "codeRepository": "https://github.com/SuperGODOG/ziwei-doushu",
+  "programmingLanguage": ["JavaScript", "Python", "Markdown"],
+  "runtimePlatform": "Node.js >= 18",
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "keywords": [
+    "ziwei-doushu",
+    "purple-star-astrology",
+    "chinese-astrology",
+    "iztro",
+    "ai-agent",
+    "agent-skill",
+    "claude-code",
+    "antigravity",
+    "fortune-telling",
+    "zero-hallucination"
+  ]
+}
+</script>
