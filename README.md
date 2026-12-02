@@ -33,8 +33,9 @@
 无需打开任何浏览器或第三方网站，在项目根目录下输入生辰，秒级输出专业排盘数据：
 
 ```bash
-# 输入公历生辰与时辰（支持小时 0-23 或 地支“子/丑/寅...”）
-node scripts/chart.js --solar "1995-10-24" --time "寅" --gender "男" --format markdown
+# 输入公历生辰与时辰（支持 0-23 整数小时、HH:MM 或 地支“早子/子/丑/.../亥/晚子”）
+# 可选附加 --year <年份> 或 --horoscope <YYYY-MM-DD> 同步输出大限/流年/小限/流月与四化
+node scripts/chart.js --solar "1995-10-24" --time "寅" --gender "男" --year 2026 --format markdown
 ```
 
 <details open>
@@ -42,25 +43,34 @@ node scripts/chart.js --solar "1995-10-24" --time "寅" --gender "男" --format 
 
 ```markdown
 ### 紫微斗数排盘结果
-- **公历**：1995-10-24 (寅时) | **农历**：一九九五年九月初一
-- **八字干支**：乙亥 丙戌 戊子 甲寅 | **五行局**：水二局
-- **命主**：廉贞 | **身主**：天机 | **来因宫**：父母 (乙酉)
+
+- **公历**：1995-10-24 (寅时)
+- **农历**：一九九五年九月初一
+- **八字干支**：乙亥 丙戌 戊子 甲寅
+- **基本命格**：水二局 | 命主：廉贞 | 身主：天机
+- **来因宫**：父母 (乙酉)
 - **生年四化**：禄[天机·官禄] 权[天梁·命宫] 科[紫微·仆役] 忌[太阴·财帛]
 
-| 宫位 | 宫干地支 | 主星 (亮度/四化) | 辅煞星曜 | 大限区间 |
-| :--- | :--- | :--- | :--- | :--- |
-| 迁移 | 戊寅 | 空宫 | 右弼 陀罗[陷] | 62-71岁 |
-| 疾厄 | 己卯 | 天府[得] | 禄存 | 52-61岁 |
-| 财帛 | 庚辰 | 太阴[陷](忌) | 擎羊[庙] | 42-51岁 |
-| 子女 | 辛巳 | 廉贞[陷] 贪狼[陷] | 天马 | 32-41岁 |
-| 夫妻 | 壬午 | 巨门[旺] | 文曲[陷] | 22-31岁 |
-| 兄弟 | 癸未 | 天相[得] | - | 12-21岁 |
-| **命宫** | 甲申 | 天同[旺] 天梁[陷](权) | 文昌[得] 天钺 | 2-11岁 |
-| 父母 | 乙酉 | 武曲[利] 七杀[旺] | 地空 | 112-121岁 |
-| 福德 | 丙戌 | 太阳[不] | - | 102-111岁 |
-| 田宅 | 丁亥 | 空宫 | 火星[利] | 92-101岁 |
-| **官禄 [身宫]** | 戊子 | 天机[庙](禄) | 左辅 天魁 铃星[陷] | 82-91岁 |
-| 仆役 | 己丑 | 紫微[庙](科) 破军[旺] | 地劫 | 72-81岁 |
+| 宫位 | 宫干地支 | 长生 | 主星 (亮度/四化) | 辅煞星曜 (亮度/四化) | 重要杂曜 | 大限区间 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 迁移 | 戊寅 | 病 | 空宫 | 右弼 陀罗[陷] | 孤辰 | 62-71岁 |
+| 疾厄 | 己卯 | 衰 | 天府[得] | 禄存 | 天使 | 52-61岁 |
+| 财帛 | 庚辰 | 帝旺 | 太阴[陷](忌) | 擎羊[庙] | 红鸾 | 42-51岁 |
+| 子女 | 辛巳 | 临官 | 廉贞[陷] 贪狼[陷] | 天马 | 天刑 | 32-41岁 |
+| 夫妻 | 壬午 | 冠带 | 巨门[旺] | 文曲[陷] | 截路 | 22-31岁 |
+| 兄弟 | 癸未 | 沐浴 | 天相[得] | - | 华盖 空亡 | 12-21岁 |
+| 命宫 **[命宫]** | 甲申 | 长生 | 天同[旺] 天梁[陷](权) | 文昌[得] 天钺 | - | 2-11岁 |
+| 父母 [来因] | 乙酉 | 养 | 武曲[利] 七杀[旺] | 地空 | 天姚 旬空 | 112-121岁 |
+| 福德 | 丙戌 | 胎 | 太阳[不] | - | 天喜 寡宿 | 102-111岁 |
+| 田宅 | 丁亥 | 绝 | 空宫 | 火星[利] | - | 92-101岁 |
+| 官禄 **[身宫]** | 戊子 | 墓 | 天机[庙](禄) | 左辅 天魁 铃星[陷] | 咸池 | 82-91岁 |
+| 仆役 | 己丑 | 死 | 紫微[庙](科) 破军[旺] | 地劫 | 天伤 | 72-81岁 |
+
+#### 运限推算（目标：2026年 | 虚岁 32 岁）
+
+- **当前大限**：本命子女 (辛巳，32-41岁) | 四化：禄[巨门] 权[太阳] 科[文曲] 忌[文昌]
+- **流年太岁**：本命夫妻 (丙午) | 四化：禄[天同] 权[天机] 科[文昌] 忌[廉贞]
+- **当年小限**：本命命宫 (甲申)
 ```
 </details>
 
@@ -134,11 +144,13 @@ ziwei-doushu/
 ├── SEO_TOPICS.md               ← 搜索引擎收录优化与 GitHub 标签设置指南
 ├── package.json                ← 依赖声明 (iztro)
 ├── .github/workflows/
-│   └── indexnow.yml            ← Bing / Yandex 搜索引擎秒级自动通知推送 Action
+│   ├── ci.yml                  ← 自动化完整性与排盘冒烟测试工作流
+│   └── pages.yml               ← MkDocs 文档站点构建与发布工作流
 ├── scripts/
-│   ├── chart.js                ← 工业级前置排盘脚本 (公历/农历/时辰/格式化)
-│   ├── test_integrity.py       ← 自动化集成测试套件 (覆盖度与一致性校验)
-│   └── seo_ping.sh             ← 搜索引擎秒级主动 Ping 抓取通知脚本
+│   ├── chart.js                ← 工业级前置排盘脚本 (公历/农历/早晚子时/长生/流年运限)
+│   ├── build_references.py     ← 168 主星绝对亮度矩阵生成脚本
+│   ├── test_integrity.py       ← 自动化集成测试套件 (排盘、数理与跨文件一致性校验)
+│   └── seo_ping.sh             ← 搜索引擎主动 Ping 抓取通知脚本
 ├── source_books/               ← 权威古籍原文纯文本（维基文库官方 API 下载存底）
 │   ├── quanshu_juan1.txt       ← 卷一：罗序、太微赋、形性赋、星垣论、诸星问答论
 │   ├── quanshu_juan2.txt       ← 卷二：安身命例、十二宫位安星诀、诸星得垣失度表
@@ -173,13 +185,13 @@ git clone https://github.com/SuperGODOG/ziwei-doushu.git
 cd ziwei-doushu
 npm install
 
-# 1. 命令行排盘 (支持公历/农历，输出 Markdown 表格)
-node scripts/chart.js --solar "1995-10-24" --time "寅" --gender "男" --format markdown
+# 1. 命令行排盘 (支持公历/农历、23点晚子时、--year/--horoscope 运限推算)
+node scripts/chart.js --solar "1995-10-24" --time "寅" --gender "男" --year 2026 --format markdown
 
 # 2. 导出纯 JSON（供第三方系统或 Agent 解析）
-node scripts/chart.js --solar "1995-10-24" --time 3 --gender "男" --format json
+node scripts/chart.js --solar "1995-10-24" --time "14:30" --gender "男" --format json
 
-# 3. 查看完整参数支持
+# 3. 查看完整参数支持（含 --time-index、--leap、--horoscope）
 node scripts/chart.js --help
 ```
 
@@ -229,7 +241,7 @@ cd ~/.hermes/skills/ziwei-doushu && npm install
 2. **在线对照官方公有领域原文**：
    直接访问 [维基文库《紫微斗数全书》卷一](https://zh.wikisource.org/wiki/紫微斗數全書/卷一)，对比《太微赋》《骨髓赋》与《诸星问答论》，字符与段落 100% 吻合。
 3. **核验 168 宫位亮度矩阵**：
-   查阅 `references/shisi-zhuixing.md`，每个主星在 12 地支下的庙旺平陷均与 `source_books/quanshu_juan2.txt`（诸星得垣失度表）以及 `iztro` 官方数据一一对齐。
+   查阅 `references/shisi-zhuixing.md`，14 主星在 12 地支的 168 亮度矩阵与 `iztro` 官方 `STARS_INFO` 100% 严格对齐（确保实盘输出零偏差），星曜五行、南斗星次与星情断语则溯源至 `source_books/quanshu_juan1.txt`《诸星问答论》等原典。
 
 </details>
 
@@ -247,29 +259,32 @@ python3 scripts/test_integrity.py
 ```text
 === 1. Checking source_books ===
 source_books OK: Juan1=67877B, Juan2=106915B, Juan3=36899B (Total=211691B)
-=== 2. Testing scripts/chart.js execution ===
-chart.js OK: Solar=1998-05-18, Laiyin=财帛, Palaces=12
-=== 3. Checking references/shisi-zhuixing.md (168 matrix) ===
-shisi-zhuixing.md 168 matrix OK!
-=== 4. Checking references/geju.md patches ===
-geju.md patches OK!
-=== 5. Checking references/sihua.md and qintian-sihua.md alignment ===
-sihua.md & qintian-sihua.md alignment OK!
-=== 6. Checking marriage & malefic star cautions ===
-hunyin.md & wuxing-shengke.md cautions OK!
-=== 7. Checking daxian-liunian.md Doujun algorithm ===
-daxian-liunian.md Doujun algorithm OK!
+=== 2. Testing scripts/chart.js execution & invariants ===
+chart.js OK: Solar=1998-05-18, Laiyin=财帛, Hour23=晚子时, Horoscope=OK
+=== 3. Checking references/shisi-zhuixing.md (168 matrix vs iztro) ===
+shisi-zhuixing.md 168 matrix (0/168 diffs) & star ranks OK!
+=== 4. Checking shier-gong.md & jiankang.md triads & clamping ===
+shier-gong.md & jiankang.md 12-palace triads & clamping OK!
+=== 5. Checking references/geju.md schema & neutral/malefic split ===
+geju.md schema & patches OK!
+=== 6. Checking sihua.md & qintian-sihua.md vs iztro 10-stem table ===
+sihua.md & qintian-sihua.md 10-stem alignment with iztro OK!
+=== 7. Checking hunyin, shiye-caifu, wuxing, heluo, daxian, fuzhu ===
+Domain references checks OK!
+=== 8. Checking xingqing-mingli.md 14 stars & verifying all celebrity charts ===
+xingqing-mingli.md 14 stars & 32 celebrity charts 100% verified against iztro!
+=== 9. Checking scripts & README hygiene ===
+Repo hygiene OK!
 ALL INTEGRATION AND CONSISTENCY TESTS PASSED! 100% VERIFIED!
 ```
 
 ---
 
-## 🌐 搜索引擎收录加速 (SEO & IndexNow)
+## 🌐 搜索引擎收录加速 (SEO)
 
-本项目内置针对 **Google**、**Microsoft Bing**、**Yandex** 的全套搜索引擎即时收录协议：
+本项目内置面向搜索引擎的结构化元信息与收录工具：
 
-- **自动化推送 (IndexNow)**：内置 `.github/workflows/indexnow.yml`，只要推送代码至 `main` 分支，GitHub Action 自动向微软必应 IndexNow API 发送推送，促使蜘蛛几分钟内抓取。
-- **本地一键 Ping 脚本**：运行 `./scripts/seo_ping.sh` 即可向搜索引擎网关发起更新提醒。
+- **本地一键 Ping 脚本**：运行 `./scripts/seo_ping.sh` 可向搜索引擎网关发起更新提醒。
 - **仓库标签与权重优化**：详细配置指引请参阅 [SEO_TOPICS.md](SEO_TOPICS.md)。
 
 ---
