@@ -276,31 +276,19 @@ function parseArgs() {
   return params;
 }
 
-function main() {
-  let params, timeIndex, gender;
-  try {
-    params = parseArgs();
-    timeIndex = parseTimeIndex(params.time, params.timeIndex);
-    gender = parseGender(params.gender);
-  } catch (err) {
-    console.error(JSON.stringify({ error: "参数解析失败: " + err.message }));
-    process.exit(1);
-  }
+function computeChart(params) {
+  const timeIndex = parseTimeIndex(params.time, params.timeIndex);
+  const gender = parseGender(params.gender);
 
   let astrolabe;
-  try {
-    if (params.type === "lunar") {
-      astrolabe = astro.byLunar(params.date, timeIndex, gender, params.isLeap, true, "zh-CN");
-      if (params.isLeap && !astrolabe.rawDates.lunarDate.isLeap) {
-        const [y, m] = params.date.split("-");
-        throw new Error(`农历 ${y} 年并无闰 ${parseInt(m, 10)} 月，请核实出生日期或去掉 --leap`);
-      }
-    } else {
-      astrolabe = astro.bySolar(params.date, timeIndex, gender, true, "zh-CN");
+  if (params.type === "lunar") {
+    astrolabe = astro.byLunar(params.date, timeIndex, gender, params.isLeap, true, "zh-CN");
+    if (params.isLeap && !astrolabe.rawDates.lunarDate.isLeap) {
+      const [y, m] = params.date.split("-");
+      throw new Error(`农历 ${y} 年并无闰 ${parseInt(m, 10)} 月，请核实出生日期或去掉 --leap`);
     }
-  } catch (err) {
-    console.error(JSON.stringify({ error: "排盘计算失败: " + err.message }));
-    process.exit(1);
+  } else {
+    astrolabe = astro.bySolar(params.date, timeIndex, gender, true, "zh-CN");
   }
 
   const yearlyStem = astrolabe.rawDates.chineseDate.yearly[0];
@@ -367,69 +355,64 @@ function main() {
 
   let horoscopeData = null;
   if (params.horoscopeDate) {
-    try {
-      const h = astrolabe.horoscope(params.horoscopeDate);
-      if (h.age.nominalAge <= 0 || h.decadal.index < 0 || h.age.index < 0) {
-        throw new Error(`目标日期 (${params.horoscopeDate}) 早于命主出生年份，无法推算大限与小限`);
-      }
-      const decPalace = astrolabe.palaces[h.decadal.index];
-      const yrPalace = astrolabe.palaces[h.yearly.index];
-      const agePalace = astrolabe.palaces[h.age.index];
-      const moPalace = astrolabe.palaces[h.monthly.index];
-      const isChildhoodLimit = h.decadal.name === "童限";
-
-      const decMutagenDetails = buildMutagenDetails(h.decadal.mutagen, starToPalace);
-      const yrMutagenDetails = buildMutagenDetails(h.yearly.mutagen, starToPalace);
-      const moMutagenDetails = buildMutagenDetails(h.monthly.mutagen, starToPalace);
-
-      horoscopeData = {
-        targetDate: params.horoscopeDate,
-        mode: params.horoscopeMode,
-        lunarDate: h.lunarDate,
-        nominalAge: h.age.nominalAge,
-        decadal: {
-          label: h.decadal.name || "大限",
-          isChildhoodLimit: isChildhoodLimit,
-          palaceName: decPalace ? decPalace.name : "",
-          palaceStemBranch: decPalace ? `${decPalace.heavenlyStem}${decPalace.earthlyBranch}` : "",
-          heavenlyStem: h.decadal.heavenlyStem,
-          earthlyBranch: h.decadal.earthlyBranch,
-          range: (!isChildhoodLimit && decPalace) ? decPalace.decadal.range : [],
-          mutagen: h.decadal.mutagen,
-          mutagenDetails: decMutagenDetails,
-          keyPalaces: extractKeyPalaces(h.decadal.palaceNames, palacesData)
-        },
-        yearly: {
-          stemBranch: `${h.yearly.heavenlyStem}${h.yearly.earthlyBranch}`,
-          heavenlyStem: h.yearly.heavenlyStem,
-          earthlyBranch: h.yearly.earthlyBranch,
-          palaceName: yrPalace ? yrPalace.name : "",
-          palaceStemBranch: yrPalace ? `${yrPalace.heavenlyStem}${yrPalace.earthlyBranch}` : "",
-          mutagen: h.yearly.mutagen,
-          mutagenDetails: yrMutagenDetails,
-          keyPalaces: extractKeyPalaces(h.yearly.palaceNames, palacesData)
-        },
-        age: {
-          palaceName: agePalace ? agePalace.name : "",
-          palaceStemBranch: agePalace ? `${agePalace.heavenlyStem}${agePalace.earthlyBranch}` : "",
-          heavenlyStem: h.age.heavenlyStem,
-          earthlyBranch: h.age.earthlyBranch,
-          mutagen: h.age.mutagen
-        },
-        monthly: params.horoscopeMode === "date" ? {
-          monthStemBranch: `${h.monthly.heavenlyStem}${h.monthly.earthlyBranch}`,
-          heavenlyStem: h.monthly.heavenlyStem,
-          earthlyBranch: h.monthly.earthlyBranch,
-          palaceName: moPalace ? moPalace.name : "",
-          palaceStemBranch: moPalace ? `${moPalace.heavenlyStem}${moPalace.earthlyBranch}` : "",
-          mutagen: h.monthly.mutagen,
-          mutagenDetails: moMutagenDetails
-        } : undefined
-      };
-    } catch (err) {
-      console.error(JSON.stringify({ error: "运限推算失败: " + err.message }));
-      process.exit(1);
+    const h = astrolabe.horoscope(params.horoscopeDate);
+    if (h.age.nominalAge <= 0 || h.decadal.index < 0 || h.age.index < 0) {
+      throw new Error(`目标日期 (${params.horoscopeDate}) 早于命主出生年份，无法推算大限与小限`);
     }
+    const decPalace = astrolabe.palaces[h.decadal.index];
+    const yrPalace = astrolabe.palaces[h.yearly.index];
+    const agePalace = astrolabe.palaces[h.age.index];
+    const moPalace = astrolabe.palaces[h.monthly.index];
+    const isChildhoodLimit = h.decadal.name === "童限";
+
+    const decMutagenDetails = buildMutagenDetails(h.decadal.mutagen, starToPalace);
+    const yrMutagenDetails = buildMutagenDetails(h.yearly.mutagen, starToPalace);
+    const moMutagenDetails = buildMutagenDetails(h.monthly.mutagen, starToPalace);
+
+    horoscopeData = {
+      targetDate: params.horoscopeDate,
+      mode: params.horoscopeMode,
+      lunarDate: h.lunarDate,
+      nominalAge: h.age.nominalAge,
+      decadal: {
+        label: h.decadal.name || "大限",
+        isChildhoodLimit: isChildhoodLimit,
+        palaceName: decPalace ? decPalace.name : "",
+        palaceStemBranch: decPalace ? `${decPalace.heavenlyStem}${decPalace.earthlyBranch}` : "",
+        heavenlyStem: h.decadal.heavenlyStem,
+        earthlyBranch: h.decadal.earthlyBranch,
+        range: (!isChildhoodLimit && decPalace) ? decPalace.decadal.range : [],
+        mutagen: h.decadal.mutagen,
+        mutagenDetails: decMutagenDetails,
+        keyPalaces: extractKeyPalaces(h.decadal.palaceNames, palacesData)
+      },
+      yearly: {
+        stemBranch: `${h.yearly.heavenlyStem}${h.yearly.earthlyBranch}`,
+        heavenlyStem: h.yearly.heavenlyStem,
+        earthlyBranch: h.yearly.earthlyBranch,
+        palaceName: yrPalace ? yrPalace.name : "",
+        palaceStemBranch: yrPalace ? `${yrPalace.heavenlyStem}${yrPalace.earthlyBranch}` : "",
+        mutagen: h.yearly.mutagen,
+        mutagenDetails: yrMutagenDetails,
+        keyPalaces: extractKeyPalaces(h.yearly.palaceNames, palacesData)
+      },
+      age: {
+        palaceName: agePalace ? agePalace.name : "",
+        palaceStemBranch: agePalace ? `${agePalace.heavenlyStem}${agePalace.earthlyBranch}` : "",
+        heavenlyStem: h.age.heavenlyStem,
+        earthlyBranch: h.age.earthlyBranch,
+        mutagen: h.age.mutagen
+      },
+      monthly: params.horoscopeMode === "date" ? {
+        monthStemBranch: `${h.monthly.heavenlyStem}${h.monthly.earthlyBranch}`,
+        heavenlyStem: h.monthly.heavenlyStem,
+        earthlyBranch: h.monthly.earthlyBranch,
+        palaceName: moPalace ? moPalace.name : "",
+        palaceStemBranch: moPalace ? `${moPalace.heavenlyStem}${moPalace.earthlyBranch}` : "",
+        mutagen: h.monthly.mutagen,
+        mutagenDetails: moMutagenDetails
+      } : undefined
+    };
   }
 
   const result = {
@@ -466,66 +449,103 @@ function main() {
   if (horoscopeData) {
     result.horoscope = horoscopeData;
   }
+  return result;
+}
+
+function formatChartMarkdown(result) {
+  const { sihua: sihuaMap, palaces: palacesData, horoscope: horoscopeData } = result;
+  let md = [
+    "### 紫微斗数排盘结果",
+    "",
+    `- **公历**：${result.basic.solarDate} (${result.basic.time})`,
+    `- **农历**：${result.basic.lunarDate}`,
+    `- **八字干支**：${result.basic.chineseDate}`,
+    `- **基本命格**：${result.basic.fiveElementsClass} | 命主：${result.basic.soul} | 身主：${result.basic.body}`,
+    `- **来因宫**：${result.basic.laiyinPalace.palaceName} (${result.basic.laiyinPalace.heavenlyStem}${result.basic.laiyinPalace.earthlyBranch})`,
+    `- **生年四化**：禄[${sihuaMap["禄"] ? sihuaMap["禄"].star + "·" + sihuaMap["禄"].palace : "无"}] 权[${sihuaMap["权"] ? sihuaMap["权"].star + "·" + sihuaMap["权"].palace : "无"}] 科[${sihuaMap["科"] ? sihuaMap["科"].star + "·" + sihuaMap["科"].palace : "无"}] 忌[${sihuaMap["忌"] ? sihuaMap["忌"].star + "·" + sihuaMap["忌"].palace : "无"}]`,
+    "- **排盘口径**：正月初一换年 | 晚子时(23:00-24:00)归次日安星 | 闰月分半(≤15归本月/>15归下月) | 未校正真太阳时",
+    "",
+    "| 宫位 | 宫干地支 | 长生 | 主星 (亮度/四化) | 辅煞星曜 (亮度/四化) | 重要杂曜 | 大限区间 |",
+    "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |"
+  ];
+  for (const p of palacesData) {
+    const majors = p.majorStars.map(
+      s => `${s.name}${s.brightness ? "[" + s.brightness + "]" : ""}${s.mutagen ? "(" + s.mutagen + ")" : ""}`
+    ).join(" ") || "空宫";
+    const minors = p.minorStars.map(
+      s => `${s.name}${s.brightness ? "[" + s.brightness + "]" : ""}${s.mutagen ? "(" + s.mutagen + ")" : ""}`
+    ).join(" ") || "-";
+    const keyAdjs = p.adjectiveStars.filter(name => KEY_ADJECTIVE_STARS.has(name)).join(" ") || "-";
+    let tag = "";
+    if (p.isSoulPalace && p.isBodyPalace) {
+      tag = " **[命身同宫]**";
+    } else if (p.isSoulPalace) {
+      tag = " **[命宫]**";
+    } else if (p.isBodyPalace) {
+      tag = " **[身宫]**";
+    }
+    if (p.isOriginalPalace) {
+      tag += " [来因]";
+    }
+    md.push(`| ${p.name}${tag} | ${p.heavenlyStem}${p.earthlyBranch} | ${p.changsheng12 || "-"} | ${majors} | ${minors} | ${keyAdjs} | ${p.decadal.range[0]}-${p.decadal.range[1]}岁 |`);
+  }
+
+  if (horoscopeData) {
+    md.push("");
+    md.push(`#### 运限推算（目标：${horoscopeData.mode === "year" ? horoscopeData.targetDate.slice(0, 4) + "年" : horoscopeData.targetDate} | 虚岁 ${horoscopeData.nominalAge} 岁）`);
+    md.push("");
+    if (horoscopeData.decadal.isChildhoodLimit) {
+      md.push(`- **当前童限**：落本命${horoscopeData.decadal.palaceName} [宫干支 ${horoscopeData.decadal.palaceStemBranch}，尚未起大限] | 四化：${formatMutagenDetails(horoscopeData.decadal.mutagenDetails)}`);
+    } else {
+      md.push(`- **当前大限**：落本命${horoscopeData.decadal.palaceName} [宫干支 ${horoscopeData.decadal.palaceStemBranch}，${horoscopeData.decadal.range[0]}-${horoscopeData.decadal.range[1]}岁] | 四化：${formatMutagenDetails(horoscopeData.decadal.mutagenDetails)}`);
+      md.push(`  - 大限重点宫职：${formatKeyPalaces("大限", horoscopeData.decadal.keyPalaces)}`);
+    }
+    md.push(`- **流年太岁**：${horoscopeData.yearly.stemBranch}年 → 落本命${horoscopeData.yearly.palaceName} [宫干支 ${horoscopeData.yearly.palaceStemBranch}] | 四化：${formatMutagenDetails(horoscopeData.yearly.mutagenDetails)}`);
+    md.push(`  - 流年重点宫职：${formatKeyPalaces("流年", horoscopeData.yearly.keyPalaces)}`);
+    md.push(`- **当年小限**：落本命${horoscopeData.age.palaceName} [宫干支 ${horoscopeData.age.palaceStemBranch}]`);
+    if (horoscopeData.monthly) {
+      md.push(`- **流月命宫**：${horoscopeData.monthly.monthStemBranch}月 → 落本命${horoscopeData.monthly.palaceName} [宫干支 ${horoscopeData.monthly.palaceStemBranch}] | 四化：${formatMutagenDetails(horoscopeData.monthly.mutagenDetails)}`);
+    }
+  }
+  return md.join("\n");
+}
+
+function main() {
+  let params;
+  try {
+    params = parseArgs();
+    parseTimeIndex(params.time, params.timeIndex);
+    parseGender(params.gender);
+  } catch (err) {
+    console.error(JSON.stringify({ error: "参数解析失败: " + err.message }));
+    process.exit(1);
+  }
+
+  let result;
+  try {
+    result = computeChart(params);
+  } catch (err) {
+    const prefix = params.horoscopeDate && err.message.includes("目标日期") ? "运限推算失败: " : "排盘计算失败: ";
+    console.error(JSON.stringify({ error: prefix + err.message }));
+    process.exit(1);
+  }
 
   if (params.format === "markdown" || params.format === "text") {
-    let md = [
-      "### 紫微斗数排盘结果",
-      "",
-      `- **公历**：${result.basic.solarDate} (${result.basic.time})`,
-      `- **农历**：${result.basic.lunarDate}`,
-      `- **八字干支**：${result.basic.chineseDate}`,
-      `- **基本命格**：${result.basic.fiveElementsClass} | 命主：${result.basic.soul} | 身主：${result.basic.body}`,
-      `- **来因宫**：${result.basic.laiyinPalace.palaceName} (${result.basic.laiyinPalace.heavenlyStem}${result.basic.laiyinPalace.earthlyBranch})`,
-      `- **生年四化**：禄[${sihuaMap["禄"] ? sihuaMap["禄"].star + "·" + sihuaMap["禄"].palace : "无"}] 权[${sihuaMap["权"] ? sihuaMap["权"].star + "·" + sihuaMap["权"].palace : "无"}] 科[${sihuaMap["科"] ? sihuaMap["科"].star + "·" + sihuaMap["科"].palace : "无"}] 忌[${sihuaMap["忌"] ? sihuaMap["忌"].star + "·" + sihuaMap["忌"].palace : "无"}]`,
-      "- **排盘口径**：正月初一换年 | 晚子时(23:00-24:00)归次日安星 | 闰月分半(≤15归本月/>15归下月) | 未校正真太阳时",
-      "",
-      "| 宫位 | 宫干地支 | 长生 | 主星 (亮度/四化) | 辅煞星曜 (亮度/四化) | 重要杂曜 | 大限区间 |",
-      "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |"
-    ];
-    for (const p of palacesData) {
-      const majors = p.majorStars.map(
-        s => `${s.name}${s.brightness ? "[" + s.brightness + "]" : ""}${s.mutagen ? "(" + s.mutagen + ")" : ""}`
-      ).join(" ") || "空宫";
-      const minors = p.minorStars.map(
-        s => `${s.name}${s.brightness ? "[" + s.brightness + "]" : ""}${s.mutagen ? "(" + s.mutagen + ")" : ""}`
-      ).join(" ") || "-";
-      const keyAdjs = p.adjectiveStars.filter(name => KEY_ADJECTIVE_STARS.has(name)).join(" ") || "-";
-      let tag = "";
-      if (p.isSoulPalace && p.isBodyPalace) {
-        tag = " **[命身同宫]**";
-      } else if (p.isSoulPalace) {
-        tag = " **[命宫]**";
-      } else if (p.isBodyPalace) {
-        tag = " **[身宫]**";
-      }
-      if (p.isOriginalPalace) {
-        tag += " [来因]";
-      }
-      md.push(`| ${p.name}${tag} | ${p.heavenlyStem}${p.earthlyBranch} | ${p.changsheng12 || "-"} | ${majors} | ${minors} | ${keyAdjs} | ${p.decadal.range[0]}-${p.decadal.range[1]}岁 |`);
-    }
-
-    if (horoscopeData) {
-      md.push("");
-      md.push(`#### 运限推算（目标：${horoscopeData.mode === "year" ? horoscopeData.targetDate.slice(0, 4) + "年" : horoscopeData.targetDate} | 虚岁 ${horoscopeData.nominalAge} 岁）`);
-      md.push("");
-      if (horoscopeData.decadal.isChildhoodLimit) {
-        md.push(`- **当前童限**：落本命${horoscopeData.decadal.palaceName} [宫干支 ${horoscopeData.decadal.palaceStemBranch}，尚未起大限] | 四化：${formatMutagenDetails(horoscopeData.decadal.mutagenDetails)}`);
-      } else {
-        md.push(`- **当前大限**：落本命${horoscopeData.decadal.palaceName} [宫干支 ${horoscopeData.decadal.palaceStemBranch}，${horoscopeData.decadal.range[0]}-${horoscopeData.decadal.range[1]}岁] | 四化：${formatMutagenDetails(horoscopeData.decadal.mutagenDetails)}`);
-        md.push(`  - 大限重点宫职：${formatKeyPalaces("大限", horoscopeData.decadal.keyPalaces)}`);
-      }
-      md.push(`- **流年太岁**：${horoscopeData.yearly.stemBranch}年 → 落本命${horoscopeData.yearly.palaceName} [宫干支 ${horoscopeData.yearly.palaceStemBranch}] | 四化：${formatMutagenDetails(horoscopeData.yearly.mutagenDetails)}`);
-      md.push(`  - 流年重点宫职：${formatKeyPalaces("流年", horoscopeData.yearly.keyPalaces)}`);
-      md.push(`- **当年小限**：落本命${horoscopeData.age.palaceName} [宫干支 ${horoscopeData.age.palaceStemBranch}]`);
-      if (horoscopeData.monthly) {
-        md.push(`- **流月命宫**：${horoscopeData.monthly.monthStemBranch}月 → 落本命${horoscopeData.monthly.palaceName} [宫干支 ${horoscopeData.monthly.palaceStemBranch}] | 四化：${formatMutagenDetails(horoscopeData.monthly.mutagenDetails)}`);
-      }
-    }
-
-    console.log(md.join("\n"));
+    console.log(formatChartMarkdown(result));
   } else {
     console.log(JSON.stringify(result, null, 2));
   }
 }
 
-main();
+if (require.main === module) {
+  main();
+}
+
+module.exports = {
+  validateSolarDate,
+  validateLunarDate,
+  parseTimeIndex,
+  parseGender,
+  computeChart,
+  formatChartMarkdown
+};

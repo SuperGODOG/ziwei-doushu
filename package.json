@@ -8,7 +8,8 @@
   },
   "scripts": {
     "test": "python3 scripts/test_integrity.py",
-    "chart": "node scripts/chart.js"
+    "chart": "node scripts/chart.js",
+    "extract": "node scripts/extract_refs.js"
   },
   "repository": {
     "type": "git",

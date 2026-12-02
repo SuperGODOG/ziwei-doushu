@@ -151,8 +151,9 @@ ziwei-doushu/
 │   └── pages.yml               ← MkDocs 文档站点构建与发布工作流
 ├── scripts/
 │   ├── chart.js                ← 工业级前置排盘脚本 (公历/农历/早晚子时/长生/流年运限)
+│   ├── extract_refs.js         ← 按命盘动态切片检索脚本 (单次调用出盘+命中规则切片，省 60%-75% Token)
 │   ├── build_references.py     ← 168 主星绝对亮度矩阵生成脚本
-│   ├── test_integrity.py       ← 自动化集成测试套件 (排盘、数理与跨文件一致性校验)
+│   ├── test_integrity.py       ← 自动化集成测试套件 (排盘、切片、数理与跨文件一致性校验)
 │   └── seo_ping.sh             ← 搜索引擎主动 Ping 抓取通知脚本
 ├── source_books/               ← 权威古籍原文纯文本（维基文库官方 API 下载存底）
 │   ├── quanshu_juan1.txt       ← 卷一：罗序、太微赋、形性赋、星垣论、诸星问答论
@@ -191,10 +192,13 @@ npm install
 # 1. 命令行排盘 (支持公历/农历、23点晚子时、--year/--horoscope 运限推算)
 node scripts/chart.js --solar "1995-10-24" --time "寅" --gender "男" --year 2026 --format markdown
 
-# 2. 导出纯 JSON（供第三方系统或 Agent 解析）
+# 2. 一步排盘 + 按命盘动态切片抽取命中规则（Agent 高效模式）
+node scripts/extract_refs.js --solar "1995-10-24" --time "寅" --gender "男" --year 2026 --topic shiye
+
+# 3. 导出纯 JSON（供第三方系统或 Agent 解析）
 node scripts/chart.js --solar "1995-10-24" --time "14:30" --gender "男" --format json
 
-# 3. 查看完整参数支持（含 --time-index、--leap、--horoscope）
+# 4. 查看完整参数支持（含 --time-index、--leap、--horoscope）
 node scripts/chart.js --help
 ```
 

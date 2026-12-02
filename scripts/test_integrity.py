@@ -413,6 +413,64 @@ def test_repo_hygiene():
     print("Repo hygiene OK!")
 
 
+def test_extract_refs_and_skill_budget():
+    print("\n=== 10. Checking scripts/extract_refs.js slicer & SKILL.md budget ===")
+    extract_js = os.path.join(BASE_DIR, "scripts", "extract_refs.js")
+    assert os.path.exists(extract_js), "Missing scripts/extract_refs.js"
+
+    # Mode 1: birth date + topic shiye + year 2026
+    r_sy = subprocess.run(
+        ["node", extract_js, "--solar", "1995-10-24", "--time", "寅", "--gender", "男", "--year", "2026", "--topic", "shiye"],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+    )
+    assert r_sy.returncode == 0, f"extract_refs shiye failed: {r_sy.stderr}"
+    assert "紫微斗数排盘结果" in r_sy.stdout
+    assert "機月同梁格" in r_sy.stdout, "Should detect 機月同梁格 for 1995-10-24 寅 男"
+    assert "事業宮三方四正分析" in r_sy.stdout
+
+    # Mode 1b: full mode token reduction check (must be < 50% of raw 8 core reference files)
+    r_full = subprocess.run(
+        ["node", extract_js, "--solar", "1995-10-24", "--time", "寅", "--gender", "男", "--year", "2026", "--topic", "full", "--no-chart"],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+    )
+    assert r_full.returncode == 0, f"extract_refs full failed: {r_full.stderr}"
+    raw_core_chars = sum(
+        len(read_text(f"references/{fn}"))
+        for fn in ["shisi-zhuixing.md", "shier-gong.md", "fuzhu-xing.md", "sha-xing.md", "sihua.md", "geju.md", "daxian-liunian.md", "wuxing-shengke.md"]
+    )
+    assert len(r_full.stdout) < raw_core_chars * 0.5, f"Slice too large: {len(r_full.stdout)} vs {raw_core_chars}"
+
+    # Mode 1c: empty 命宫 chart automatically loads 空宮借對規則 & 命無正曜格
+    r_empty = subprocess.run(
+        ["node", extract_js, "--lunar", "1907-11-03", "--time", "卯", "--gender", "男", "--topic", "minggong", "--no-chart"],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+    )
+    assert r_empty.returncode == 0, f"extract_refs empty ming failed: {r_empty.stderr}"
+    assert "空宮借對規則" in r_empty.stdout and "命無正曜格" in r_empty.stdout
+
+    # Mode 2: stdin --chart-json -
+    chart_json = run_chart("--solar", "1995-10-24", "--time", "寅", "--gender", "男", "--format", "json").stdout
+    r_stdin = subprocess.run(
+        ["node", extract_js, "--chart-json", "-", "--topic", "hunyin", "--no-chart"],
+        input=chart_json, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+    )
+    assert r_stdin.returncode == 0 and "夫妻宮三方四正分析" in r_stdin.stdout
+
+    # Mode 3: manual stars/palaces
+    r_man = subprocess.run(
+        ["node", extract_js, "--stars", "天同,天梁", "--minors", "文昌,擎羊", "--palaces", "命宫,夫妻", "--topic", "hunyin"],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+    )
+    assert r_man.returncode == 0 and "### 天同星" in r_man.stdout and "## 擎羊星" in r_man.stdout
+
+    # SKILL.md guardrails & slimness check
+    skill_md = read_text("SKILL.md")
+    for token in ["<HARD-GATE>", "ANTI-CONTAMINATION", "extract_refs.js", "references/", "Short Mode", "Full Mode", "aggravating", "mitigating"]:
+        assert token in skill_md, f"Missing critical guardrail '{token}' in SKILL.md"
+    assert len(skill_md) < 5500, f"SKILL.md too bloated: {len(skill_md)} chars"
+    print(f"extract_refs.js OK (Full slice {len(r_full.stdout)}/{raw_core_chars} chars = {len(r_full.stdout)*100//raw_core_chars}%) & SKILL.md OK ({len(skill_md)} chars)!")
+
+
 if __name__ == "__main__":
     test_source_books()
     test_chart_js()
@@ -423,4 +481,5 @@ if __name__ == "__main__":
     test_domain_references()
     test_xingqing_and_celebrities()
     test_repo_hygiene()
+    test_extract_refs_and_skill_budget()
     print("\nALL INTEGRATION AND CONSISTENCY TESTS PASSED! 100% VERIFIED!")
