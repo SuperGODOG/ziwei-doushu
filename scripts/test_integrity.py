@@ -65,33 +65,57 @@ def test_chart_js():
     assert c0["basic"]["chineseDate"] != c23["basic"]["chineseDate"], "早子时 and 晚子时 should have distinct day/hour pillars"
     assert "午" in c_idx6["basic"]["time"], f"--time-index 6 should be 午时, got {c_idx6['basic']['time']}"
 
-    # 2.4 Invalid inputs, missing option values, and before-birth horoscope must fail loudly
+    # 2.4 Invalid inputs, impossible dates, fake leap, conflicting flags, and before-birth horoscope must fail loudly
     run_chart("--solar", "1995-10-24", "--time", "下午两点", "--gender", "男", expect_ok=False)
     run_chart("--solar", "1995-10-24", "--time", "25", "--gender", "男", expect_ok=False)
     run_chart("--solar", "1995-10-24", "--time", "10", "--gender", "未知", expect_ok=False)
     run_chart("--solar", expect_ok=False)
+    run_chart("--solar", "abc", expect_ok=False)
+    run_chart("--solar", "2024-02-30", expect_ok=False)
+    run_chart("--solar", "2023-02-29", expect_ok=False)
+    run_chart("--lunar", "1995-09-01", "--leap", expect_ok=False)
+    run_chart("--solar", "1995-10-24", "--leap", expect_ok=False)
+    run_chart("--solar", "1995-10-24", "--lunar", "1995-09-01", expect_ok=False)
+    run_chart("--solar", "1995-10-24", "--time", "10", "--time-index", "5", expect_ok=False)
+    run_chart("--solar", "1995-10-24", "--year", "2026", "--horoscope", "2026-06-15", expect_ok=False)
     run_chart("--solar", "1995-10-24", "--format", "invalid", expect_ok=False)
     before_birth = run_chart("--solar", "2020-05-01", "--time", "10", "--year", "2019", expect_ok=False)
     assert "早于命主出生年份" in before_birth.stderr
 
-    # 2.4b Childhood limit (童限) should be labeled 童限 with empty adult decadal range
+    # 2.4b Chinese time expression support (e.g. 14点30分 -> 未时)
+    c_cn = json.loads(run_chart("--solar", "1995-10-24", "--time", "14点30分", "--gender", "男", "--format", "json").stdout)
+    assert "未" in c_cn["basic"]["time"]
+
+    # 2.4c Childhood limit (童限) should be labeled 童限 with empty adult decadal range
     child_md = run_chart("--solar", "2020-05-01", "--time", "10", "--gender", "男", "--year", "2022", "--format", "markdown").stdout
     assert "当前童限" in child_md and "尚未起大限" in child_md and "undefined" not in child_md
     child_json = json.loads(run_chart("--solar", "2020-05-01", "--time", "10", "--gender", "男", "--year", "2022", "--format", "json").stdout)
     assert child_json["horoscope"]["decadal"]["isChildhoodLimit"] is True and child_json["horoscope"]["decadal"]["range"] == []
 
-    # 2.5 Markdown output includes minorStars mutagen, key adjectiveStars, changsheng12, and --year/--horoscope
+    # 2.5 Markdown output includes minorStars mutagen, key adjectiveStars, changsheng12, conventions, and --year/--horoscope
     md_1996 = run_chart("--solar", "1996-05-10", "--time", "12:30", "--gender", "男", "--year", "2026", "--format", "markdown").stdout
     assert "文昌[得](科)" in md_1996, "Markdown table dropped minorStar mutagen (科) on 文昌"
     assert "| 长生 |" in md_1996 and "| 重要杂曜 |" in md_1996
+    assert "排盘口径" in md_1996
     for adj in ["红鸾", "天喜", "天刑", "空亡"]:
         assert adj in md_1996, f"Missing key adjectiveStar {adj} in Markdown output"
     assert "运限推算" in md_1996 and "当前大限" in md_1996 and "流年太岁" in md_1996
+    assert "流年重点宫职" in md_1996 and "大限重点宫职" in md_1996
+
+    # 2.6 Monthly palaceStemBranch must be separated from monthStemBranch (no mixing 财帛 with 甲午)
+    horo_md = run_chart("--solar", "1995-10-24", "--time", "寅", "--gender", "男", "--horoscope", "2026-06-15", "--format", "markdown").stdout
+    assert "甲午月 → 落本命财帛 [宫干支 庚辰]" in horo_md, f"Monthly stem-branch separation failed:\n{horo_md}"
+    assert "丙午年 → 落本命夫妻 [宫干支 壬午]" in horo_md, f"Yearly stem-branch separation failed:\n{horo_md}"
+    assert "禄[天同·命宫]" in horo_md, "Yearly mutagen should include target palace"
 
     horo_json = json.loads(
-        run_chart("--solar", "1996-05-10", "--time", "12:30", "--gender", "男", "--horoscope", "2026-06-15", "--format", "json").stdout
+        run_chart("--solar", "1995-10-24", "--time", "寅", "--gender", "男", "--horoscope", "2026-06-15", "--format", "json").stdout
     )
-    assert "horoscope" in horo_json and horo_json["horoscope"]["monthly"] is not None
+    assert horo_json["horoscope"]["monthly"]["monthStemBranch"] == "甲午"
+    assert horo_json["horoscope"]["monthly"]["palaceName"] == "财帛"
+    assert horo_json["horoscope"]["monthly"]["palaceStemBranch"] == "庚辰"
+    assert len(horo_json["horoscope"]["yearly"]["mutagenDetails"]) == 4
+    assert horo_json["basic"]["conventions"]["trueSolarTime"] is False
     print(f"chart.js OK: Solar=1998-05-18, Laiyin={orig_palaces[0]['name']}, Hour23={c23['basic']['time']}, Horoscope=OK")
 
 
