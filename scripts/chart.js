@@ -120,38 +120,50 @@ function parseArgs() {
     horoscopeMode: undefined
   };
 
+  function requireValue(idx, flag) {
+    const val = args[idx];
+    if (val === undefined || val === "" || (val.startsWith("-") && !/^-\d/.test(val))) {
+      throw new Error(`选项 ${flag} 缺少参数值`);
+    }
+    return val;
+  }
+
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === "--solar" || arg === "-s") {
       params.type = "solar";
-      params.date = args[++i];
+      params.date = requireValue(++i, arg);
     } else if (arg === "--lunar" || arg === "-l") {
       params.type = "lunar";
-      params.date = args[++i];
+      params.date = requireValue(++i, arg);
     } else if (arg === "--time" || arg === "-t") {
-      params.time = args[++i];
+      params.time = requireValue(++i, arg);
     } else if (arg === "--time-index") {
-      params.timeIndex = args[++i];
+      params.timeIndex = requireValue(++i, arg);
     } else if (arg === "--gender" || arg === "-g") {
-      params.gender = args[++i];
+      params.gender = requireValue(++i, arg);
     } else if (arg === "--leap") {
       params.isLeap = true;
     } else if (arg === "--year") {
-      const yr = args[++i];
-      if (!/^\d{4}$/.test(String(yr || ""))) {
+      const yr = requireValue(++i, arg);
+      if (!/^\d{4}$/.test(String(yr))) {
         throw new Error(`无效的 --year 参数 "${yr}"，请提供 4 位公历年份，例如 2026`);
       }
       params.horoscopeDate = `${yr}-06-15`;
       params.horoscopeMode = "year";
     } else if (arg === "--horoscope" || arg === "--date") {
-      const dt = args[++i];
-      if (!/^\d{4}-\d{1,2}-\d{1,2}$/.test(String(dt || ""))) {
-        throw new Error(`无效的 --horoscope 参数 "${dt}"，请提供 YYYY-MM-DD 格式日期`);
+      const dt = requireValue(++i, arg);
+      if (!/^\d{4}-\d{1,2}-\d{1,2}$/.test(String(dt))) {
+        throw new Error(`无效的 ${arg} 参数 "${dt}"，请提供 YYYY-MM-DD 格式日期`);
       }
       params.horoscopeDate = dt;
       params.horoscopeMode = "date";
     } else if (arg === "--format" || arg === "-f") {
-      params.format = args[++i];
+      const fmt = requireValue(++i, arg);
+      if (!["json", "markdown", "text"].includes(fmt)) {
+        throw new Error(`无效的 --format 参数 "${fmt}"，仅支持 json、markdown 或 text`);
+      }
+      params.format = fmt;
     } else {
       throw new Error(`未知参数 "${arg}"，请运行 --help 查看支持的选项`);
     }
@@ -243,20 +255,26 @@ function main() {
   if (params.horoscopeDate) {
     try {
       const h = astrolabe.horoscope(params.horoscopeDate);
+      if (h.age.nominalAge <= 0 || h.decadal.index < 0 || h.age.index < 0) {
+        throw new Error(`目标日期 (${params.horoscopeDate}) 早于命主出生年份，无法推算大限与小限`);
+      }
       const decPalace = astrolabe.palaces[h.decadal.index];
       const yrPalace = astrolabe.palaces[h.yearly.index];
       const agePalace = astrolabe.palaces[h.age.index];
       const moPalace = astrolabe.palaces[h.monthly.index];
+      const isChildhoodLimit = h.decadal.name === "童限";
       horoscopeData = {
         targetDate: params.horoscopeDate,
         mode: params.horoscopeMode,
         lunarDate: h.lunarDate,
         nominalAge: h.age.nominalAge,
         decadal: {
+          label: h.decadal.name || "大限",
+          isChildhoodLimit: isChildhoodLimit,
           palaceName: decPalace ? decPalace.name : "",
           heavenlyStem: h.decadal.heavenlyStem,
           earthlyBranch: h.decadal.earthlyBranch,
-          range: decPalace ? decPalace.decadal.range : [],
+          range: (!isChildhoodLimit && decPalace) ? decPalace.decadal.range : [],
           mutagen: h.decadal.mutagen
         },
         yearly: {
@@ -353,7 +371,11 @@ function main() {
       md.push("");
       md.push(`#### 运限推算（目标：${horoscopeData.mode === "year" ? horoscopeData.targetDate.slice(0, 4) + "年" : horoscopeData.targetDate} | 虚岁 ${horoscopeData.nominalAge} 岁）`);
       md.push("");
-      md.push(`- **当前大限**：本命${horoscopeData.decadal.palaceName} (${horoscopeData.decadal.heavenlyStem}${horoscopeData.decadal.earthlyBranch}，${horoscopeData.decadal.range[0]}-${horoscopeData.decadal.range[1]}岁) | 四化：${formatMutagenList(horoscopeData.decadal.mutagen)}`);
+      if (horoscopeData.decadal.isChildhoodLimit) {
+        md.push(`- **当前童限**：本命${horoscopeData.decadal.palaceName} (${horoscopeData.decadal.heavenlyStem}${horoscopeData.decadal.earthlyBranch}，尚未起大限) | 四化：${formatMutagenList(horoscopeData.decadal.mutagen)}`);
+      } else {
+        md.push(`- **当前大限**：本命${horoscopeData.decadal.palaceName} (${horoscopeData.decadal.heavenlyStem}${horoscopeData.decadal.earthlyBranch}，${horoscopeData.decadal.range[0]}-${horoscopeData.decadal.range[1]}岁) | 四化：${formatMutagenList(horoscopeData.decadal.mutagen)}`);
+      }
       md.push(`- **流年太岁**：本命${horoscopeData.yearly.palaceName} (${horoscopeData.yearly.heavenlyStem}${horoscopeData.yearly.earthlyBranch}) | 四化：${formatMutagenList(horoscopeData.yearly.mutagen)}`);
       md.push(`- **当年小限**：本命${horoscopeData.age.palaceName} (${horoscopeData.age.heavenlyStem}${horoscopeData.age.earthlyBranch})`);
       if (horoscopeData.monthly) {

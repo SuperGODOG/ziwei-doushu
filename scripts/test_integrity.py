@@ -65,10 +65,20 @@ def test_chart_js():
     assert c0["basic"]["chineseDate"] != c23["basic"]["chineseDate"], "早子时 and 晚子时 should have distinct day/hour pillars"
     assert "午" in c_idx6["basic"]["time"], f"--time-index 6 should be 午时, got {c_idx6['basic']['time']}"
 
-    # 2.4 Invalid inputs must fail loudly (no silent fallback)
+    # 2.4 Invalid inputs, missing option values, and before-birth horoscope must fail loudly
     run_chart("--solar", "1995-10-24", "--time", "下午两点", "--gender", "男", expect_ok=False)
     run_chart("--solar", "1995-10-24", "--time", "25", "--gender", "男", expect_ok=False)
     run_chart("--solar", "1995-10-24", "--time", "10", "--gender", "未知", expect_ok=False)
+    run_chart("--solar", expect_ok=False)
+    run_chart("--solar", "1995-10-24", "--format", "invalid", expect_ok=False)
+    before_birth = run_chart("--solar", "2020-05-01", "--time", "10", "--year", "2019", expect_ok=False)
+    assert "早于命主出生年份" in before_birth.stderr
+
+    # 2.4b Childhood limit (童限) should be labeled 童限 with empty adult decadal range
+    child_md = run_chart("--solar", "2020-05-01", "--time", "10", "--gender", "男", "--year", "2022", "--format", "markdown").stdout
+    assert "当前童限" in child_md and "尚未起大限" in child_md and "undefined" not in child_md
+    child_json = json.loads(run_chart("--solar", "2020-05-01", "--time", "10", "--gender", "男", "--year", "2022", "--format", "json").stdout)
+    assert child_json["horoscope"]["decadal"]["isChildhoodLimit"] is True and child_json["horoscope"]["decadal"]["range"] == []
 
     # 2.5 Markdown output includes minorStars mutagen, key adjectiveStars, changsheng12, and --year/--horoscope
     md_1996 = run_chart("--solar", "1996-05-10", "--time", "12:30", "--gender", "男", "--year", "2026", "--format", "markdown").stdout
